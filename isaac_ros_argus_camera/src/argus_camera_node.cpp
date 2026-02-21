@@ -5,7 +5,7 @@
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
 //
-// http://www.apache.org/licenses/LICENSE-2.0
+//     http://www.apache.org/licenses/LICENSE-2.0
 //
 // Unless required by applicable law or agreed to in writing, software
 // distributed under the License is distributed on an "AS IS" BASIS,
@@ -145,7 +145,6 @@ tf2::Transform ArgusCameraNode::rosTransformFromGxfTransform(
   tf2::Transform transform_inverse = transform.inverse();
   return transform_inverse;
 }
-
 
 void ArgusCameraNode::fillTransformMsgFromTransform(
   geometry_msgs::msg::TransformStamped & transform_msg,
@@ -378,6 +377,13 @@ void ArgusCameraNode::postLoadGraphCallback()
     "argus_camera", "nvidia::isaac::ArgusCamera", "fsync_type", fsync_type_);
   getNitrosContext().setParameterBool(
     "argus_camera", "nvidia::isaac::ArgusCamera", "use_hw_timestamp", use_hw_timestamp_);
+
+  // Override framerate parameter if a valid value was provided (> 0.0)
+  if (framerate_ > 0.0) {
+    getNitrosContext().setParameterInt32(
+      "argus_camera", "nvidia::isaac::ArgusCamera", "framerate",
+      static_cast<int32_t>(std::lround(framerate_)));
+  }
 }
 
 sensor_msgs::msg::CameraInfo::SharedPtr ArgusCameraNode::loadCameraInfoFromFile(

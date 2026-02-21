@@ -39,9 +39,7 @@ public:
 
 private:
   std::string optical_frame_name_;
-
   std::string camera_info_url_;
-
   sensor_msgs::msg::CameraInfo::SharedPtr camera_info_;
 };
 

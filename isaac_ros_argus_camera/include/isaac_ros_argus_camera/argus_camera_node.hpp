@@ -73,8 +73,7 @@ public:
     const std::string rig_frame, const std::string camera_frame,
     const sensor_msgs::msg::CameraInfo::SharedPtr left_camera_info,
     const sensor_msgs::msg::CameraInfo::SharedPtr right_camera_info,
-    const StereoCameraSide side
-  );
+    const StereoCameraSide side);
 
   // Callback to set frame_id
   void ArgusImageCallback(
@@ -93,6 +92,10 @@ protected:
   int fsync_type_;
   bool use_hw_timestamp_;
   std::string camera_link_frame_name_;
+
+  // Optional framerate override; <= 0.0 means "use YAML default"
+  double framerate_{-1.0};
+
   // Publisher for tf2.
   std::unique_ptr<tf2_ros::StaticTransformBroadcaster> tf_broadcaster_{nullptr};
   // set of child frames that have been published

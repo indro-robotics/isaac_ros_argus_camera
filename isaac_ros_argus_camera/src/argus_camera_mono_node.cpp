@@ -5,7 +5,7 @@
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
 //
-// http://www.apache.org/licenses/LICENSE-2.0
+//     http://www.apache.org/licenses/LICENSE-2.0
 //
 // Unless required by applicable law or agreed to in writing, software
 // distributed under the License is distributed on an "AS IS" BASIS,
@@ -101,6 +101,9 @@ ArgusMonoNode::ArgusMonoNode(const rclcpp::NodeOptions & options)
   camera_link_frame_name_ = declare_parameter<std::string>("camera_link_frame_name", "camera");
   optical_frame_name_ = declare_parameter<std::string>("optical_frame_name", "camera_optical");
   camera_info_url_ = declare_parameter<std::string>("camera_info_url", "");
+
+  // Optional framerate override; <= 0.0 means "use YAML default"
+  framerate_ = declare_parameter<double>("framerate", -1.0);
 
   // Load camera info from a file if provided
   if (!camera_info_url_.empty()) {
