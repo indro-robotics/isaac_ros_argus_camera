@@ -196,7 +196,10 @@ void ArgusCameraNode::ArgusCameraInfoCallback(
       cam_link_pose_optical_ * rig_optical_pose_camera_optical;
     fillTransformMsgFromTransform(transform_stamped, rig_body_pose_camera_optical);
 
-    tf_broadcaster_->sendTransform(transform_stamped);
+    // Same frame on both ends (camera_link == optical): no hop to publish, and the extrinsics arrive NaN.
+    if (transform_stamped.header.frame_id != transform_stamped.child_frame_id) {
+      tf_broadcaster_->sendTransform(transform_stamped);
+    }
     tf_was_published_.insert(transform_stamped.child_frame_id);
   }
 }

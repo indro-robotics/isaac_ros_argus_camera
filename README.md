@@ -72,6 +72,28 @@ ROS without the CPU touching a single pixel in the image.
 
 ---
 
+## InDro fork changes
+
+Two changes on top of upstream `release-3.2`.
+
+### Sub-mode framerate override
+
+A `framerate` parameter (double, default `-1.0`) on the mono node. When set above `0.0`, the value is requested from libArgus in `postLoadGraphCallback`, so the sensor can run **below** a mode's advertised framerate instead of being locked to the mode default. A value `<= 0.0` keeps the mode default.
+
+```
+ros2 launch skid_argus skid_argus.launch.py framerate:=10.0
+```
+
+Lowering the rate frees ISP and GPU bandwidth for a camera that does not need full speed (the down camera runs at 10 fps). Declared in `isaac_ros_argus_camera/src/argus_camera_mono_node.cpp`, applied in `ArgusCameraNode::postLoadGraphCallback` (`isaac_ros_argus_camera/src/argus_camera_node.cpp`).
+
+### Suppress self-referential camera TF
+
+`ArgusCameraInfoCallback` skips broadcasting the `camera_link -> optical` transform when `camera_link_frame_name` and `optical_frame_name` name the same frame. Setting both to one frame opts into a single-frame model: that frame is the OpenCV optical frame and is owned elsewhere (a URDF joint), so argus has no hop to publish. Left enabled, the hop is self-referential (`frame_id == child_frame_id`, rejected by tf2 as `TF_SELF_TRANSFORM`) and its extrinsics-derived rotation can arrive `NaN`.
+
+With distinct frame names the node behaves exactly as upstream and still publishes the `camera_link -> optical` bridge. Changed in `ArgusCameraInfoCallback` (`isaac_ros_argus_camera/src/argus_camera_node.cpp`).
+
+---
+
 ## Documentation
 
 Please visit the [Isaac ROS Documentation](https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_argus_camera/index.html) to learn how to use this repository.
